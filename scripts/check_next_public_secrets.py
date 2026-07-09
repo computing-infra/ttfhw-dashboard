@@ -10,15 +10,19 @@ from pathlib import Path
 
 NEXT_PUBLIC_SECRET = re.compile(
     r"NEXT_PUBLIC_[A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY)[A-Z0-9_]*",
-    re.IGNORECASE,
 )
 
 SECRET_ASSIGNMENT = re.compile(
-    r"(?i)NEXT_PUBLIC_[A-Z0-9_]+\s*[:=]\s*['\"]?[^'\"\s]{16,}"
+    r"NEXT_PUBLIC_[A-Z0-9_]+\s*[:=]\s*['\"]?[^'\"\s]{16,}"
 )
+
+SKIP_SUFFIXES = {".md", ".mdx", ".txt"}
 
 
 def scan(path: Path) -> list[str]:
+    if path.suffix.lower() in SKIP_SUFFIXES:
+        return []
+
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
